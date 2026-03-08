@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hussein Motors CRM</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Cairo:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #f5f0e8;
+    --surface: #ffffff;
+    --surface2: #fdf8f0;
+    --border: #e8dcc8;
+    --accent: #c9a84c;
+    --accent2: #b8960a;
+    --green: #2d8a5e;
+    --red: #c0392b;
+    --orange: #d4820a;
+    --text: #1a1200;
+    --text2: #5a4a1a;
+    --text3: #9a8a5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #ffffff 0%, #fdf8f0 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--accent), #d97706);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .lang-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+
+  .lang-btn:hover { background: var(--border); color: var(--text); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 20px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: transform 0.2s;
+  }
+
+  .stat-card:hover { transform: translateY(-2px); }
+
+  .stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .stat-info { flex: 1; }
+  .stat-num { font-size: 26px; font-weight: 800; line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+  /* TOOLBAR */
+  .toolbar {
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus { border-color: var(--accent2); }
+  .search-box::placeholder { color: var(--text3); }
+
+  select.filter-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  select.filter-select:focus { border-color: var(--accent2); }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #a07820);
+    color: #fff;
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,168,76,0.4); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover { background: var(--border); }
+
+  .btn-green {
+    background: linear-gradient(135deg, var(--green), #059669);
+    color: #fff;
+  }
+
+  .btn-green:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(16,185,129,0.4); }
+
+  /* TABLE */
+  .table-container {
+    padding: 20px 24px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead th {
+    background: var(--surface);
+    padding: 12px 16px;
+    text-align: right;
+    color: var(--text2);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--surface2); }
+
+  tbody td {
+    padding: 14px 16px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  /* STATUS BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-new { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .badge-following { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .badge-done { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+  .badge-cancelled { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+  .source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  .payment-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .payment-cash { background: rgba(16,185,129,0.1); color: #34d399; }
+  .payment-install { background: rgba(139,92,246,0.1); color: #a78bfa; }
+
+  /* ACTION BUTTONS */
+  .action-btns { display: flex; gap: 6px; }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+
+  .icon-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--accent2); }
+  .icon-btn.delete:hover { background: rgba(239,68,68,0.1); color: var(--red); border-color: var(--red); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title { font-size: 18px; font-weight: 700; }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-close:hover { background: var(--red); color: white; border-color: var(--red); }
+
+  .modal-body { padding: 24px; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+  }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+
+  /* LOADING */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    color: var(--text2);
+    font-size: 16px;
+    gap: 12px;
+  }
+
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px;
+    color: var(--text3);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-size: 16px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-size: 14px;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: fadeInUp 0.3s ease;
+    max-width: 320px;
+  }
+
+  .toast.show { display: flex; }
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: var(--red); }
+
+  @keyframes fadeInUp {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* FOLLOW-UP WARNING */
+  .followup-warning { color: var(--orange); font-weight: 600; }
+  .followup-overdue { color: var(--red); font-weight: 600; }
+
+  /* REALTIME INDICATOR */
+  .realtime-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    display: inline-block;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+    .header { padding: 0 16px; }
+    .toolbar { padding: 12px 16px; }
+    .table-container { padding: 12px 16px; }
+  }
+
+  /* PASSWORD SCREEN */
+  .password-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #fdf8f0 0%, #f5f0e8 70%);
+  }
+
+  .password-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  }
+
+  .password-logo { font-size: 48px; margin-bottom: 16px; }
+  .password-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .password-subtitle { color: var(--text2); margin-bottom: 32px; font-size: 14px; }
+  .password-error { color: var(--red); font-size: 13px; margin-top: 8px; display: none; }
+
+  /* No results */
+  .no-results { text-align: center; padding: 40px; color: var(--text3); }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD SCREEN -->
+<div class="password-screen" id="passwordScreen">
+  <div class="password-card">
+    <div class="password-logo">🚗</div>
+    <div class="password-title">Hussein Motors</div>
+    <div class="password-subtitle" id="loginSubtitle">نظام إدارة العملاء | CRM System</div>
+    <div class="form-group" style="text-align:right; margin-bottom:16px;">
+      <label id="passLabel">كلمة المرور</label>
+      <input type="password" id="passwordInput" placeholder="أدخل كلمة المرور..." onkeydown="if(event.key==='Enter') checkPassword()">
+    </div>
+    <div class="password-error" id="passError">❌ كلمة المرور غير صحيحة</div>
+    <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:16px;" onclick="checkPassword()" id="loginBtn">دخول</button>
+    <p style="color:var(--text3); font-size:12px; margin-top:20px;" id="defaultPassHint">كلمة المرور الافتراضية: <strong style="color:var(--accent)">hussein2024</strong></p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none;">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">🚗</div>
+      <div class="logo-text">Hussein <span>Motors</span></div>
+    </div>
+    <div class="header-actions">
+      <span style="font-size:12px; color:var(--text3); display:flex; align-items:center; gap:6px;">
+        <span class="realtime-dot"></span>
+        <span id="syncStatus">متصل</span>
+      </span>
+      <button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
+      <button class="btn btn-secondary" onclick="logout()" style="font-size:13px; padding:8px 14px;">خروج</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(59,130,246,0.15);">📋</div>
+      <div class="stat-info">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label" id="statTotalLabel">إجمالي العملاء</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(59,130,246,0.15);">🆕</div>
+      <div class="stat-info">
+        <div class="stat-num" id="statNew" style="color:#60a5fa;">0</div>
+        <div class="stat-label" id="statNewLabel">جديد</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(245,158,11,0.15);">🔄</div>
+      <div class="stat-info">
+        <div class="stat-num" id="statFollowing" style="color:#fbbf24;">0</div>
+        <div class="stat-label" id="statFollowingLabel">جاري المتابعة</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(16,185,129,0.15);">✅</div>
+      <div class="stat-info">
+        <div class="stat-num" id="statDone" style="color:#34d399;">0</div>
+        <div class="stat-label" id="statDoneLabel">مكتمل</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY REMINDER BANNER -->
+  <div id="dailyReminder" style="display:none; margin:16px 24px; background:linear-gradient(135deg, #fffbeb, #fef3c7); border:2px solid var(--accent); border-radius:12px; padding:16px 20px; font-size:14px; line-height:1.8; color:var(--text); box-shadow:0 4px 16px rgba(201,168,76,0.2);"></div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <input type="text" class="search-box" id="searchBox" placeholder="🔍 بحث بالاسم أو الجوال أو السيارة..." oninput="filterLeads()">
+    <select class="filter-select" id="statusFilter" onchange="filterLeads()">
+      <option value="">كل الحالات</option>
+      <option value="جديد">🆕 جديد</option>
+      <option value="جاري المتابعة">🔄 جاري المتابعة</option>
+      <option value="مكتمل">✅ مكتمل</option>
+      <option value="ملغي">❌ ملغي</option>
+    </select>
+    <select class="filter-select" id="sourceFilter" onchange="filterLeads()">
+      <option value="">كل المصادر</option>
+      <option value="موقع">🌐 موقع</option>
+      <option value="واتساب">💬 واتساب</option>
+      <option value="اتصال">📞 اتصال</option>
+      <option value="سناب">👻 سناب</option>
+      <option value="معرض">🏢 معرض</option>
+    </select>
+    <button class="btn btn-primary" onclick="openModal()" id="addBtn">➕ إضافة عميل</button>
+    <label class="btn btn-secondary" style="cursor:pointer;" id="importBtn">
+      📥 استيراد Excel
+      <input type="file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importFile(event)">
+    </label>
+    <button class="btn btn-green" onclick="exportCSV()" id="exportBtn">📤 تصدير</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-container">
+    <div class="loading" id="loadingState">
+      <div class="spinner"></div>
+      <span>جاري التحميل...</span>
+    </div>
+    <table id="leadsTable" style="display:none;">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th id="thName">الاسم</th>
+          <th id="thPhone">الجوال</th>
+          <th id="thCar">السيارة</th>
+          <th id="thColor">اللون</th>
+          <th id="thBudget">الميزانية</th>
+          <th id="thPayment">الدفع</th>
+          <th id="thSource">المصدر</th>
+          <th id="thStatus">الحالة</th>
+          <th id="thFollowup">المتابعة</th>
+          <th id="thNotes">ملاحظات</th>
+          <th id="thActions">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="leadsBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="icon">🚗</div>
+      <p id="emptyText">لا يوجد عملاء حتى الآن. اضغط "إضافة عميل" للبدء!</p>
+    </div>
+    <div class="no-results" id="noResults" style="display:none;">
+      <p>🔍 لا توجد نتائج مطابقة للبحث</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">➕ إضافة عميل جديد</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label id="lblName">الاسم *</label>
+          <input type="text" id="fName" placeholder="اسم العميل">
+        </div>
+        <div class="form-group">
+          <label id="lblPhone">رقم الجوال *</label>
+          <input type="text" id="fPhone" placeholder="05xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label id="lblCar">نوع السيارة</label>
+          <input type="text" id="fCar" placeholder="مثال: تويوتا كامري 2025">
+        </div>
+        <div class="form-group">
+          <label id="lblColor">اللون</label>
+          <input type="text" id="fColor" placeholder="مثال: أبيض، أسود">
+        </div>
+        <div class="form-group">
+          <label id="lblBudget">الميزانية / السعر</label>
+          <input type="text" id="fBudget" placeholder="مثال: 85,000 ريال">
+        </div>
+        <div class="form-group">
+          <label id="lblPayment">طريقة الدفع</label>
+          <select id="fPayment">
+            <option value="كاش">💵 كاش</option>
+            <option value="تقسيط">📅 تقسيط</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label id="lblSource">المصدر</label>
+          <select id="fSource">
+            <option value="موقع">🌐 موقع</option>
+            <option value="واتساب">💬 واتساب</option>
+            <option value="اتصال">📞 اتصال</option>
+            <option value="سناب">👻 سناب</option>
+            <option value="معرض">🏢 معرض</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label id="lblStatus">الحالة</label>
+          <select id="fStatus">
+            <option value="جديد">🆕 جديد</option>
+            <option value="جاري المتابعة">🔄 جاري المتابعة</option>
+            <option value="مكتمل">✅ مكتمل</option>
+            <option value="ملغي">❌ ملغي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label id="lblFollowup">تاريخ المتابعة</label>
+          <input type="date" id="fFollowup">
+        </div>
+        <div class="form-group full">
+          <label id="lblNotes">ملاحظات</label>
+          <textarea id="fNotes" placeholder="أي ملاحظات إضافية..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()" id="cancelBtn">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveLead()" id="saveBtn">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ CONFIG ============
+const SUPABASE_URL = 'https://vacgbqqrbjzlvvoyvdih.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Ki9PvMnTBCfOVv2cqeB4pw_9a9bwZmF';
+const TEAM_PASSWORD = 'hussein2024';
+const TABLE = 'leads';
+
+// ============ STATE ============
+let leads = [];
+let filteredLeads = [];
+let editingId = null;
+let lang = 'ar';
+let realtimeChannel = null;
+
+// ============ TRANSLATIONS ============
+const t = {
+  ar: {
+    connected: 'متصل', syncing: 'جاري المزامنة...',
+    addLead: '➕ إضافة عميل', editLead: '✏️ تعديل العميل',
+    save: '💾 حفظ', cancel: 'إلغاء', logout: 'خروج',
+    totalLeads: 'إجمالي العملاء', new: 'جديد', following: 'جاري المتابعة', done: 'مكتمل',
+    name: 'الاسم', phone: 'الجوال', car: 'السيارة', color: 'اللون',
+    budget: 'الميزانية', payment: 'الدفع', source: 'المصدر',
+    status: 'الحالة', followup: 'المتابعة', notes: 'ملاحظات', actions: 'إجراءات',
+    saved: '✅ تم الحفظ بنجاح', deleted: '🗑️ تم الحذف', error: '❌ حدث خطأ',
+    confirmDelete: 'هل تريد حذف هذا العميل؟',
+    empty: 'لا يوجد عملاء حتى الآن. اضغط "إضافة عميل" للبدء!',
+    nameRequired: 'الاسم مطلوب', phoneRequired: 'رقم الجوال مطلوب',
+    today: 'اليوم', overdue: 'متأخر',
+    importBtn: '📥 استيراد Excel', exportBtn: '📤 تصدير',
+  },
+  en: {
+    connected: 'Connected', syncing: 'Syncing...',
+    addLead: '➕ Add Lead', editLead: '✏️ Edit Lead',
+    save: '💾 Save', cancel: 'Cancel', logout: 'Logout',
+    totalLeads: 'Total Leads', new: 'New', following: 'Following Up', done: 'Completed',
+    name: 'Name', phone: 'Phone', car: 'Car Type', color: 'Color',
+    budget: 'Budget', payment: 'Payment', source: 'Source',
+    status: 'Status', followup: 'Follow-up', notes: 'Notes', actions: 'Actions',
+    saved: '✅ Saved successfully', deleted: '🗑️ Deleted', error: '❌ An error occurred',
+    confirmDelete: 'Delete this lead?',
+    empty: 'No leads yet. Click "Add Lead" to start!',
+    nameRequired: 'Name is required', phoneRequired: 'Phone is required',
+    today: 'Today', overdue: 'Overdue',
+    importBtn: '📥 Import Excel', exportBtn: '📤 Export',
+  }
+};
+
+// ============ AUTH ============
+function checkPassword() {
+  const val = document.getElementById('passwordInput').value;
+  if (val === TEAM_PASSWORD) {
+    document.getElementById('passwordScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('defaultPassHint').style.display = 'none';
+    initApp();
+  } else {
+    document.getElementById('passError').style.display = 'block';
+    document.getElementById('passwordInput').style.borderColor = 'var(--red)';
+  }
+}
+
+function logout() {
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('passwordScreen').style.display = 'flex';
+  document.getElementById('passwordInput').value = '';
+  if (realtimeChannel) realtimeChannel.unsubscribe();
+}
+
+// ============ SUPABASE API ============
+async function supabase(method, path, body) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      method,
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': method === 'POST' ? 'return=representation' : 'return=representation'
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(err);
+    }
+    const text = await res.text();
+    return text ? JSON.parse(text) : [];
+  } catch(e) {
+    console.error('Supabase error:', e);
+    throw e;
+  }
+}
+
+// ============ INIT ============
+async function initApp() {
+  await ensureTable();
+  await loadLeads();
+  setupRealtime();
+}
+
+async function ensureTable() {
+  // Try to create table via SQL editor approach - just load and handle gracefully
+  try {
+    await supabase('GET', `${TABLE}?limit=1`);
+  } catch(e) {
+    // Table might not exist yet
+    showToast('⚠️ يرجى إنشاء جدول leads في Supabase أولاً', 'error');
+  }
+}
+
+async function loadLeads() {
+  document.getElementById('loadingState').style.display = 'flex';
+  document.getElementById('leadsTable').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'none';
+
+  try {
+    const data = await supabase('GET', `${TABLE}?order=created_at.desc`);
+    leads = data || [];
+    renderLeads();
+    updateStats();
+    showDailyReminder();
+  } catch(e) {
+    // If table doesn't exist, show setup instructions
+    leads = [];
+    showSetupInstructions();
+  }
+
+  document.getElementById('loadingState').style.display = 'none';
+}
+
+function showSetupInstructions() {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'block';
+  document.getElementById('emptyText').innerHTML = `
+    ⚠️ يجب إنشاء جدول قاعدة البيانات أولاً<br>
+    <small style="color:var(--text3); font-size:12px;">
+      روح Supabase → SQL Editor → الصق هذا الكود وشغّله:<br><br>
+      <code style="background:var(--surface2); padding:8px; border-radius:6px; display:block; text-align:left; direction:ltr; font-size:11px; white-space:pre-wrap;">
+CREATE TABLE leads (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  name text NOT NULL,
+  phone text,
+  car_type text,
+  car_color text,
+  budget text,
+  payment_type text DEFAULT 'كاش',
+  source text DEFAULT 'موقع',
+  status text DEFAULT 'جديد',
+  followup_date date,
+  notes text,
+  created_at timestamptz DEFAULT now()
+);
+ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "allow_all" ON leads FOR ALL USING (true) WITH CHECK (true);
+      </code>
+    </small>
+  `;
+}
+
+// ============ REALTIME ============
+function setupRealtime() {
+  // Use polling as fallback for realtime
+  setInterval(async () => {
+    try {
+      const data = await supabase('GET', `${TABLE}?order=created_at.desc`);
+      if (JSON.stringify(data) !== JSON.stringify(leads)) {
+        leads = data || [];
+        renderLeads();
+        updateStats();
+      }
+    } catch(e) {}
+  }, 5000);
+}
+
+// ============ RENDER ============
+function renderLeads(list) {
+  const data = list !== undefined ? list : leads;
+  const tbody = document.getElementById('leadsBody');
+
+  if (leads.length === 0) {
+    document.getElementById('leadsTable').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('noResults').style.display = 'none';
+    document.getElementById('emptyText').textContent = t[lang].empty;
+    return;
+  }
+
+  document.getElementById('emptyState').style.display = 'none';
+
+  if (data.length === 0) {
+    document.getElementById('leadsTable').style.display = 'none';
+    document.getElementById('noResults').style.display = 'block';
+    return;
+  }
+
+  document.getElementById('leadsTable').style.display = 'table';
+  document.getElementById('noResults').style.display = 'none';
+
+  const today = new Date().toISOString().split('T')[0];
+
+  tbody.innerHTML = data.map((lead, i) => {
+    const statusClass = {
+      'جديد': 'badge-new',
+      'جاري المتابعة': 'badge-following',
+      'مكتمل': 'badge-done',
+      'ملغي': 'badge-cancelled'
+    }[lead.status] || 'badge-new';
+
+    const statusEmoji = {
+      'جديد': '🆕', 'جاري المتابعة': '🔄', 'مكتمل': '✅', 'ملغي': '❌'
+    }[lead.status] || '🆕';
+
+    const sourceEmoji = {
+      'موقع': '🌐', 'واتساب': '💬', 'اتصال': '📞', 'سناب': '👻', 'معرض': '🏢'
+    }[lead.source] || '📌';
+
+    let followupHtml = '<span style="color:var(--text3)">—</span>';
+    if (lead.followup_date) {
+      if (lead.followup_date < today) {
+        followupHtml = `<span class="followup-overdue">⚠️ ${lead.followup_date}</span>`;
+      } else if (lead.followup_date === today) {
+        followupHtml = `<span class="followup-warning">🔔 ${t[lang].today}</span>`;
+      } else {
+        followupHtml = `<span style="color:var(--text2)">${lead.followup_date}</span>`;
+      }
+    }
+
+    const paymentClass = lead.payment_type === 'كاش' ? 'payment-cash' : 'payment-install';
+    const paymentEmoji = lead.payment_type === 'كاش' ? '💵' : '📅';
+
+    return `
+      <tr>
+        <td style="color:var(--text3); font-size:12px;">${i + 1}</td>
+        <td><strong>${lead.name || '—'}</strong></td>
+        <td style="direction:ltr; text-align:right;">
+          <a href="tel:${lead.phone}" style="color:var(--accent2); text-decoration:none;">
+            ${lead.phone || '—'}
+          </a>
+        </td>
+        <td>${lead.car_type || '—'}</td>
+        <td>${lead.car_color || '—'}</td>
+        <td style="color:var(--accent);">${lead.budget || '—'}</td>
+        <td><span class="payment-badge ${paymentClass}">${paymentEmoji} ${lead.payment_type || '—'}</span></td>
+        <td><span class="source-badge">${sourceEmoji} ${lead.source || '—'}</span></td>
+        <td><span class="badge ${statusClass}">${statusEmoji} ${lead.status || '—'}</span></td>
+        <td>${followupHtml}</td>
+        <td style="max-width:150px; overflow:hidden; text-overflow:ellipsis; color:var(--text2);">${lead.notes || '—'}</td>
+        <td>
+          <div class="action-btns">
+            <button class="icon-btn" onclick="openModal('${lead.id}')" title="تعديل">✏️</button>
+            <button class="icon-btn" onclick="callLead('${lead.phone}')" title="اتصال">📞</button>
+            <button class="icon-btn whatsapp" onclick="whatsappLead('${lead.phone}', '${(lead.name||'').replace(/'/g,'')}', '${(lead.car_type||'').replace(/'/g,'')}', '${lead.followup_date||''}')" title="واتساب" style="color:#25d366; border-color:#25d366;">💬</button>
+            <button class="icon-btn delete" onclick="deleteLead('${lead.id}')" title="حذف">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = leads.length;
+  document.getElementById('statNew').textContent = leads.filter(l => l.status === 'جديد').length;
+  document.getElementById('statFollowing').textContent = leads.filter(l => l.status === 'جاري المتابعة').length;
+  document.getElementById('statDone').textContent = leads.filter(l => l.status === 'مكتمل').length;
+}
+
+// ============ FILTER ============
+function filterLeads() {
+  const search = document.getElementById('searchBox').value.toLowerCase();
+  const status = document.getElementById('statusFilter').value;
+  const source = document.getElementById('sourceFilter').value;
+
+  filteredLeads = leads.filter(l => {
+    const matchSearch = !search ||
+      (l.name || '').toLowerCase().includes(search) ||
+      (l.phone || '').toLowerCase().includes(search) ||
+      (l.car_type || '').toLowerCase().includes(search);
+    const matchStatus = !status || l.status === status;
+    const matchSource = !source || l.source === source;
+    return matchSearch && matchStatus && matchSource;
+  });
+
+  renderLeads(filteredLeads);
+}
+
+// ============ MODAL ============
+function openModal(id) {
+  editingId = id || null;
+  document.getElementById('modalTitle').textContent = id ? t[lang].editLead : t[lang].addLead;
+  document.getElementById('saveBtn').textContent = t[lang].save;
+  document.getElementById('cancelBtn').textContent = t[lang].cancel;
+
+  if (id) {
+    const lead = leads.find(l => l.id === id);
+    if (lead) {
+      document.getElementById('fName').value = lead.name || '';
+      document.getElementById('fPhone').value = lead.phone || '';
+      document.getElementById('fCar').value = lead.car_type || '';
+      document.getElementById('fColor').value = lead.car_color || '';
+      document.getElementById('fBudget').value = lead.budget || '';
+      document.getElementById('fPayment').value = lead.payment_type || 'كاش';
+      document.getElementById('fSource').value = lead.source || 'موقع';
+      document.getElementById('fStatus').value = lead.status || 'جديد';
+      document.getElementById('fFollowup').value = lead.followup_date || '';
+      document.getElementById('fNotes').value = lead.notes || '';
+    }
+  } else {
+    document.getElementById('fName').value = '';
+    document.getElementById('fPhone').value = '';
+    document.getElementById('fCar').value = '';
+    document.getElementById('fColor').value = '';
+    document.getElementById('fBudget').value = '';
+    document.getElementById('fPayment').value = 'كاش';
+    document.getElementById('fSource').value = 'موقع';
+    document.getElementById('fStatus').value = 'جديد';
+    document.getElementById('fFollowup').value = '';
+    document.getElementById('fNotes').value = '';
+  }
+
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+  editingId = null;
+}
+
+// ============ SAVE ============
+async function saveLead() {
+  const name = document.getElementById('fName').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+
+  if (!name) { showToast(t[lang].nameRequired, 'error'); return; }
+  if (!phone) { showToast(t[lang].phoneRequired, 'error'); return; }
+
+  const payload = {
+    name,
+    phone,
+    car_type: document.getElementById('fCar').value.trim(),
+    car_color: document.getElementById('fColor').value.trim(),
+    budget: document.getElementById('fBudget').value.trim(),
+    payment_type: document.getElementById('fPayment').value,
+    source: document.getElementById('fSource').value,
+    status: document.getElementById('fStatus').value,
+    followup_date: document.getElementById('fFollowup').value || null,
+    notes: document.getElementById('fNotes').value.trim(),
+  };
+
+  document.getElementById('syncStatus').textContent = t[lang].syncing;
+
+  try {
+    if (editingId) {
+      await supabase('PATCH', `${TABLE}?id=eq.${editingId}`, payload);
+      const idx = leads.findIndex(l => l.id === editingId);
+      if (idx > -1) leads[idx] = { ...leads[idx], ...payload };
+    } else {
+      const result = await supabase('POST', TABLE, payload);
+      if (result && result[0]) leads.unshift(result[0]);
+    }
+
+    renderLeads();
+    updateStats();
+    closeModal();
+    showToast(t[lang].saved, 'success');
+  } catch(e) {
+    showToast(t[lang].error + ': ' + e.message, 'error');
+  }
+
+  document.getElementById('syncStatus').textContent = t[lang].connected;
+}
+
+// ============ DELETE ============
+async function deleteLead(id) {
+  if (!confirm(t[lang].confirmDelete)) return;
+  try {
+    await supabase('DELETE', `${TABLE}?id=eq.${id}`);
+    leads = leads.filter(l => l.id !== id);
+    renderLeads();
+    updateStats();
+    showToast(t[lang].deleted, 'success');
+  } catch(e) {
+    showToast(t[lang].error, 'error');
+  }
+}
+
+// ============ CALL ============
+function callLead(phone) {
+  if (phone) window.open(`tel:${phone}`);
+}
+
+// ============ WHATSAPP ============
+function whatsappLead(phone, name, car, followup) {
+  if (!phone) return;
+  // Clean phone - remove spaces and leading 0, add country code
+  let cleanPhone = phone.replace(/\s+/g, '').replace(/^0/, '966');
+  if (!cleanPhone.startsWith('966') && !cleanPhone.startsWith('+')) {
+    cleanPhone = '966' + cleanPhone;
+  }
+  cleanPhone = cleanPhone.replace('+', '');
+
+  const today = new Date().toISOString().split('T')[0];
+  let msg = `مرحباً ${name} 👋\n\nنتشرف بتواصلكم مع معرض Hussein Motors 🚗\n`;
+  if (car) msg += `بخصوص سيارة ${car}\n`;
+  if (followup && followup <= today) msg += `\nنود متابعة طلبكم والإجابة على أي استفسار 😊\n`;
+  msg += `\nفريق المبيعات - Hussein Motors`;
+
+  const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+// ============ DAILY REMINDER ============
+function showDailyReminder() {
+  const today = new Date().toISOString().split('T')[0];
+  const todayLeads = leads.filter(l =>
+    l.followup_date === today && l.status !== 'مكتمل' && l.status !== 'ملغي'
+  );
+  const overdueLeads = leads.filter(l =>
+    l.followup_date && l.followup_date < today && l.status !== 'مكتمل' && l.status !== 'ملغي'
+  );
+
+  if (todayLeads.length === 0 && overdueLeads.length === 0) return;
+
+  const reminderDiv = document.getElementById('dailyReminder');
+  let html = '';
+
+  if (todayLeads.length > 0) {
+    html += `<strong>🔔 لديك ${todayLeads.length} عميل${todayLeads.length > 1 ? 'اء' : ''} للمتابعة اليوم:</strong><br>`;
+    html += todayLeads.map(l => `• ${l.name} ${l.car_type ? '— ' + l.car_type : ''}`).join('<br>');
+  }
+
+  if (overdueLeads.length > 0) {
+    if (html) html += '<br><br>';
+    html += `<strong>⚠️ ${overdueLeads.length} عميل${overdueLeads.length > 1 ? 'اء' : ''} متأخر${overdueLeads.length > 1 ? 'ون' : ''}:</strong><br>`;
+    html += overdueLeads.map(l => `• ${l.name} ${l.car_type ? '— ' + l.car_type : ''} (${l.followup_date})`).join('<br>');
+  }
+
+  reminderDiv.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
+      <div>${html}</div>
+      <button onclick="document.getElementById('dailyReminder').style.display='none'"
+        style="background:none; border:none; cursor:pointer; font-size:18px; color:var(--accent2); flex-shrink:0;">✕</button>
+    </div>
+  `;
+  reminderDiv.style.display = 'block';
+}
+
+// ============ IMPORT ============
+function importFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  Papa.parse(file, {
+    header: true,
+    skipEmptyLines: true,
+    complete: async (results) => {
+      let imported = 0;
+      for (const row of results.data) {
+        const payload = {
+          name: row['الاسم'] || row['name'] || row['Name'] || '',
+          phone: row['الجوال'] || row['phone'] || row['Phone'] || '',
+          car_type: row['السيارة'] || row['car_type'] || '',
+          car_color: row['اللون'] || row['car_color'] || '',
+          budget: row['الميزانية'] || row['budget'] || '',
+          payment_type: row['الدفع'] || row['payment_type'] || 'كاش',
+          source: row['المصدر'] || row['source'] || 'موقع',
+          status: row['الحالة'] || row['status'] || 'جديد',
+          notes: row['ملاحظات'] || row['notes'] || '',
+        };
+        if (payload.name) {
+          try {
+            await supabase('POST', TABLE, payload);
+            imported++;
+          } catch(e) {}
+        }
+      }
+      showToast(`✅ تم استيراد ${imported} عميل`, 'success');
+      await loadLeads();
+    }
+  });
+  event.target.value = '';
+}
+
+// ============ EXPORT ============
+function exportCSV() {
+  const rows = [
+    ['الاسم', 'الجوال', 'السيارة', 'اللون', 'الميزانية', 'الدفع', 'المصدر', 'الحالة', 'المتابعة', 'ملاحظات'],
+    ...leads.map(l => [l.name, l.phone, l.car_type, l.car_color, l.budget, l.payment_type, l.source, l.status, l.followup_date, l.notes])
+  ];
+  const csv = rows.map(r => r.map(c => `"${c || ''}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `hussein-motors-leads-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============ LANGUAGE ============
+function toggleLang() {
+  lang = lang === 'ar' ? 'en' : 'ar';
+  document.getElementById('langBtn').textContent = lang === 'ar' ? 'EN' : 'عر';
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.lang = lang;
+  applyLang();
+  renderLeads();
+  updateStats();
+}
+
+function applyLang() {
+  const T = t[lang];
+  document.getElementById('syncStatus').textContent = T.connected;
+  document.getElementById('addBtn').textContent = T.addLead;
+  document.getElementById('statTotalLabel').textContent = T.totalLeads;
+  document.getElementById('statNewLabel').textContent = T.new;
+  document.getElementById('statFollowingLabel').textContent = T.following;
+  document.getElementById('statDoneLabel').textContent = T.done;
+  document.getElementById('thName').textContent = T.name;
+  document.getElementById('thPhone').textContent = T.phone;
+  document.getElementById('thCar').textContent = T.car;
+  document.getElementById('thColor').textContent = T.color;
+  document.getElementById('thBudget').textContent = T.budget;
+  document.getElementById('thPayment').textContent = T.payment;
+  document.getElementById('thSource').textContent = T.source;
+  document.getElementById('thStatus').textContent = T.status;
+  document.getElementById('thFollowup').textContent = T.followup;
+  document.getElementById('thNotes').textContent = T.notes;
+  document.getElementById('thActions').textContent = T.actions;
+}
+
+// ============ TOAST ============
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = `toast show ${type}`;
+  setTimeout(() => { toast.classList.remove('show'); }, 3000);
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Enter key on password
+document.getElementById('passwordInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkPassword();
+});
+</script>
+</body>
+</html>
